@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<link href="/CSS/styles.css" rel="stylesheet"/>
+<link href="/CSS/more-info.css" rel="stylesheet"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+</head>
+<body>
+<div class="wrapper">
+<h1 style="font-size: 4rem;">モジュラー式ジョブシステム</h1>
+<div class="videoWrapper">
+<!-- <video class="workVid" src="/Assets/my_work/dialogue_system/DialogueDemo.mp4" controls></video> -->
+<iframe class="workVid" src="https://www.youtube.com/embed/6VFgb0Rt6Ao"></iframe>
+</div>
+<h2 class="subTitles">プロジェクト情報</h2>
+<ul>
+<li><b>使用言語・ツール：</b> Luau、Roblox Studio、Rojo、Git、GitHub</li>
+<li><b>開発形態：</b> 受託開発</li>
+<li><b>担当領域：</b>ゲームプレイ・UIシステムエンジニア</li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">概要</h2>
+<p>
+                ネットワークイベントの一元管理、プラグイン形式のアクティビティモジュール、サーバー主導の進捗検証と報酬処理、アニメーション付きのインタラクティブUIを備えた、モジュラー式のクライアント／サーバー型タスク・ジョブボードシステムです。中核となるライフサイクル管理とUI表示を個々のゲームプレイ処理から分離し、フレームワーク本体を変更せずに新しいタスクやアクティビティを追加できる設計にしました。
+            </p>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">主な技術的特長</h2>
+<ul>
+<li class="list">
+<b>ネットワークイベントの一元管理：</b><br/>
+                    初回インポート時にクライアント／サーバー間のネットワークチャネルと内部イベントバスを必要に応じて生成・キャッシュし、文字列のハードコードによる不一致や手動でのシーン設定をなくします。
+                </li>
+<li class="list">
+<b>プラグイン形式のアクティビティ構成： </b><br/>
+                    タスク定義とライフサイクルフック（onStart、onProgress、onComplete、onCancel）を動的に読み込み、変更されないタスクのメタデータとユーザーごとの実行時セッション状態を分離します。
+                </li>
+<li class="list">
+<b>サーバー主導の検証と報酬処理： </b><br/>
+                    プレイヤーの永続的な所持金を初期化し、重複しないタスクプールを割り当てます。オブジェクトの操作状態や3D空間のボクセル占有率など、達成条件をサーバー側で検証し、クライアントの状態更新と同期させて報酬を付与します。
+                </li>
+<li class="list">
+<b>インタラクティブUIとプロシージャルアニメーション層： </b><br/>
+                    複数パネルのスライド遷移、ホバー／クリック時の視聴覚フィードバック、リアルタイムのタスク進捗カウンター、完了スタンプ、却下状態、アニメーション付き報酬通知を制御します。 
+                </li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">システム構成 </h2>
+<ul>
+<li class="list">
+<b>Networking &amp; Shared Registry (`<a class="repoLink" href="https://github.com/polonomium-crypto/Job-System/blob/main/src/shared/Modules/Remotes.luau">Remotes</a>`, `<a class="repoLink" href="https://github.com/polonomium-crypto/Job-System/blob/main/src/server/Modules/JobRegistry.luau">JobRegistry</a>`):</b><br/>
+                    型付きのクライアント／サーバーメッセージングエンドポイント（SendJobList、RequestTakeJob、ReportProgress、RequestCompleteJob、JobStateChanged、CancelJob、UpdateProgress）を提供し、サニタイズ済みのタスクメタデータをクライアントへ送信します。
+                </li>
+<li class="list">
+<b>Server Session &amp; Economy Orchestrator (`<a class="repoLink" href="https://github.com/polonomium-crypto/Job-System/blob/main/src/server/HiringSystemServer.luau">HiringSystemServer</a>`):</b><br/>
+                    プレイヤーごとのタスクプール、アクティブセッションの追跡、永続通貨データ（DataModule）、ライフサイクルフックの振り分け、プレイヤーの接続／切断時のクリーンアップを管理します。
+                </li>
+<li class="list">
+<b>Pluggable Gameplay Modules (`<a class="repoLink" href="https://github.com/polonomium-crypto/Job-System/blob/main/src/server/DLCsServer/HedgeSysemServer.luau">HedgeSystemServer</a>`, '<a class="repoLink" href="https://github.com/polonomium-crypto/Job-System/blob/main/src/server/DLCsServer/MowingSystemServer.luau">MowingSystemServer</a>'):</b><br/>
+                    各アクティビティ固有の処理をカプセル化します。インタラクティブなオブジェクトでは装備ツール、距離、オブジェクト状態フラグを検証し、エリア清掃タスクでは3D地形グリッド（Region3によるボクセル読み取り）をサンプリングしてワールド状態をリセットします。
+                </li>
+<li class="list">
+<b>Client Presentation &amp; Animation Layer (`<a class="repoLink" href="https://github.com/polonomium-crypto/Job-System/blob/main/src/client/HiringSystemClient.luau">HiringSystemClient</a>`, `<a class="repoLink" href="https://github.com/polonomium-crypto/Job-System/blob/main/src/shared/Modules/UIEffectsModule.luau">UIEffectsModule</a>`):</b><br/>
+                    タスクカードと詳細画面を描画し、リクエストのデバウンスを適用します。サーバー側の状態遷移との整合性を保ち、再利用可能なTweenベースの透明度／回転ユーティリティを提供します。 
+                </li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">技術的な課題と解決策 </h2>
+<p><b>不正防止のための達成検証と空間状態のサンプリング：  </b><br/>
+                多様なゲームルールに対応しながら、クライアントによる達成状況の偽装を防ぐため、アクティビティごとにサーバー側の検証を実装しました。オブジェクトを使うタスクではツールの所持、対象との距離、状態属性を確認します。エリア清掃タスクでは3Dボクセルグリッドを読み取り、NaNなどの例外ケースを考慮しながら清掃済み領域の割合を正確に算出し、その割合に応じた報酬を付与して環境をリセットします。 
+            </p>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">コンテンツ制作ワークフロー </h2>
+<ol>
+<li class="list">
+<b>アクティビティモジュールの作成： </b><br/>
+                    モジュール式のサーバースクリプト内で、一意のID、報酬値、UIメタデータ、ライフサイクルコールバック（onStart、onProgress、onComplete、onCancel）を持つタスク項目を定義します。
+                </li>
+<li class="list">
+<b>ワールドオブジェクトと範囲の設定： </b><br/>
+                    各アクティビティモジュールが環境状態を初期化・追跡・リセットできるよう、操作可能なワールドオブジェクト、インタラクショントリガー、または境界付きの3D領域を配置します。
+                </li>
+<li class="list">
+<b>ネットワークとUIフローの接続： </b><br/>
+                    Remotesによるイベントチャネルの自動生成を利用し、hSysClientでタスクボードを構築します。送信するネットワークリクエストを保護し、状態変化のフィードバックをアニメーション表示します。 
+                </li>
+</ol>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">GitHubリポジトリ</h2>
+<a class="repoLink" href="https://github.com/polonomium-crypto/Job-System">メインリポジトリ</a>
+<!-- <footer class="foot" style="position: relative; padding-bottom: 20px;">
+                <h1 style="margin-top: 0px; margin-bottom: 10px;">Index</h1>
+                <a href="/HTML/index.html">Home</a>
+                <a href="/HTML/work.html">Work</a>
+                <a href="/HTML/contacts.html">Contacts</a>
+
+                <div class="stars sharpPoint9" style="width: 120px; left: 0; top:0; rotate: 30deg; transform: translate(-50px, -20px);"></div>
+                <div class="stars sharpPoint9" style="width: 80px; left: 0; top:0; rotate: 30deg; transform: translate(-10px, 40px); background-color: #FF8D28;"></div>
+                <div class="stars sharpPoint9" style="width: 60px; left: 0; top:0px; rotate: 0deg; transform: translate(50px, -20px); background-color: #FF3737;"></div>
+                <div class="stars sharpPoint9" style="width: 120px; right: 0; top:0; transform: translate(40%, -50px);"></div>
+                <div class="stars point9" style="width: 40px; right: 0; top:0; transform: translate(-40px, -10px); background-color: #FF3737;"></div>
+            </footer> -->
+</div>
+<footer class="foot">
+<div class="footerWrapper">
+<div class="footerImgWrapper">
+<img class="timImg calling" src="/Assets/my_work/HitMeUp.png"/>
+</div>
+<div class="footerTextWrapper">
+<h1 class="footText">お問い合わせ</h1>
+<button class="button contacts">お問い合わせ</button>
+</div>
+<div class="stripeWrapper">
+<div class="footerStripe" style="background-color: #FFCC00;"></div>
+<div class="footerStripe" style="background-color: #FF8D28;"></div>
+<div class="footerStripe" style="background-color: #ff3737;"></div>
+</div>
+</div>
+<!-- <div class="stars sharpPoint9" style="width: 120px; left: 0; top:0; rotate: 30deg; transform: translate(-50px, -20px);"></div>
+            <div class="stars sharpPoint9" style="width: 80px; left: 0; top:0; rotate: 30deg; transform: translate(-10px, 40px); background-color: #FF8D28;"></div>
+            <div class="stars sharpPoint9" style="width: 60px; left: 0; top:0px; rotate: 0deg; transform: translate(50px, -20px); background-color: #FF3737;"></div>
+            <div class="stars sharpPoint9" style="width: 120px; right: 0; top:0; transform: translate(40%, -50px);"></div>
+            <div class="stars point9" style="width: 40px; right: 0; top:0; transform: translate(-40px, -10px); background-color: #FF3737;"></div> -->
+</footer>
+
+<div class="contactsWrapper" id="contactLetter">
+<div class="contact-bg"></div>
+<div class="contactPaper">
+<h2 class="contactTitle">Text me!</h2>
+<p class="contactParagraph">
+                    ご連絡はDiscord、またはメールにてお願いいたします。
+                </p>
+<button class="contactButton" id="discordButton" onclick="discordButton()">Discord IDをコピー</button>
+<button class="contactButton" id="emailButton" onclick="emailButton()">メールアドレスをコピー</button>
+</div>
+</div>
+
+<button class="menu-button" id="menuToggle">
+<p style="top: 50%; left: 50%; z-index: 2; font-size: 2rem; margin: 0; position: absolute; transform: translate(-50%, -50%)">=</p>
+<div class="menu-button-border"></div>
+<div class="menu-button-star"></div>
+</button>
+<div class="nav">
+<div class="nav-bg"></div>
+<div class="nav-panel">
+<ul class="nav-list">
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/index.html">ホーム</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/HTML/about-me.html">プロフィール</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/HTML/work.html">制作実績</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" id="contactButtonMenu" style="cursor: pointer;">お問い合わせ</a></li>
+</div>
+</ul>
+<div class="nav-stars" style="left: 0; top: 0; transform: translate(-50%,-30%);"></div>
+<div class="nav-stars" style="left: 0; top: 60px; transform: translate(-50%,0%); rotate: 30deg; background-color: #FF8D28; width: 70px;"></div>
+<div class="nav-stars" style="left: 50px; top: 0px; transform: translate(-50%,-30%); rotate: 0deg; background-color: #FF8D28; width: 80px;"></div>
+<div class="nav-stars" style="left: 0px; bottom: 0px; transform: translate(-30%, 50%); rotate: 20deg; background-color: #FF3737; width: 200px; z-index: 3;"></div>
+<div class="nav-stars" style="left: 0px; bottom: 20px; transform: translate(-50%,0%); rotate: 30deg; width: 140px;"></div>
+<div class="nav-stars" style="left: 100px; bottom: 0px; transform: translate(-50%,40%); rotate: 0deg; background-color: #FF8D28; width: 110px;"></div>
+<div class="nav-stars" style="right: 0px; bottom: 0px; transform: translate(50%, 20%); rotate: 20deg; width: 200px; z-index: 3;"></div>
+<div class="nav-stars" style="right: 0px; bottom: 70px; transform: translate(40%, 0%); rotate: 0deg; background-color: #FF8D28; width: 100px;"></div>
+<div class="nav-stars" style="right: 110px; bottom: 0px; transform: translate(40%, 40%); rotate: 0deg; background-color: #FF3737; width: 70px;"></div>
+<div class="nav-stars" style="right: 0px; top: 0px; transform: translate(40%, -30%); rotate: 0deg; background-color: #FF8D28; width: 200px; z-index: 2;"></div>
+<div class="nav-stars" style="right: 0px; top: 60px; transform: translate(40%, 0%); rotate: 0deg; background-color: #FF3737; width: 100px;"></div>
+<div class="nav-stars" style="right: 50px; top: 0px; transform: translate(0%, -30%); rotate: 0deg; width: 100px;"></div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+<!-- scripts -->
+<script src="/JAVASCRIPT/global_animations.js"></script>
+</body>
+</html>

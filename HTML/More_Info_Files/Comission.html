@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<link href="/CSS/styles.css" rel="stylesheet"/>
+<link href="/CSS/more-info.css" rel="stylesheet"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+</head>
+<body>
+<div class="wrapper">
+<h1 style="font-size: 4rem;">受託開発：ゲームプレイ・UI・収益化システム一式</h1>
+<div class="videoWrapper">
+<!-- <video class="workVid" src="/Assets/my_work/dialogue_system/DialogueDemo.mp4" controls></video> -->
+<iframe class="workVid" src="https://www.youtube.com/embed/jxd1a4XT6-Y"></iframe>
+</div>
+<h2 class="subTitles">プロジェクト情報</h2>
+<ul>
+<li><b>使用言語・ツール：</b> Luau、Roblox Studio、Rojo、Git、GitHub</li>
+<li><b>開発形態：</b> 受託開発</li>
+<li><b>担当領域：</b>ゲームプレイ・UIエンジニア</li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">概要</h2>
+<p>
+                受託案件として開発した、クライアント／サーバー間で連携するモジュール式システム群です。UIアニメーション、ガチャ形式の報酬フロー、ゲーム内通貨およびDeveloper Productの取引、プレイヤーの死亡・観戦・準備完了フローを実装しました。共通のサービス／モジュールローダーと連携しながら、表示処理、状態管理、購入検証を各モジュールに分離しています。
+            </p>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">主な技術的特長</h2>
+<ul>
+<li class="list">
+<b>再利用可能なUIアニメーションと画面サイズ対応：</b><br/>
+                    カメラのビューポート幅に応じたUIStrokeのスケーリング、シェイク・揺れ・回転のプロシージャル演出、Tweenによる一括透明度制御、独自のイージング／補間関数を提供します。 
+                </li>
+<li class="list">
+<b>ガチャ処理とポリシー制御：</b><br/>
+                    プレイヤーのポリシー制限（ArePaidRandomItemsRestricted）を確認し、重み付けされたレアリティ抽選、ゲーム内通貨での購入、効果音・カメラブラー・操作制限を伴う段階的な結果演出を制御します。 
+                </li>
+<li class="list">
+<b>サーバー主導のGold／Robux取引： </b><br/>
+                    MarketplaceServiceのDeveloper Productレシートを冪等性ガード付きで処理します。また、通貨の差し引きまたはインベントリへの追加に失敗した場合に、ロールバック／返金を行うGold購入処理を実装しています。 
+                </li>
+<li class="list">
+<b>死亡・観戦・パーティー準備状態の管理： </b><br/>
+                    カットシーン、カメラ対象の切り替え、復活／ロビーへの移動、サーバー側で管理する死亡・準備完了状態、準備状況のUI表示、カウントダウン後のテレポートを連携させます。 
+                </li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">システム構成 </h2>
+<ul>
+<li class="list">
+<b>Shared UI &amp; Motion Layer (`<a class="repoLink" href="https://github.com/polonomium-crypto/IRON-COFFIN-Showcase-/tree/main/UIEffectModule">UIEffectModule</a>`):</b><br/>
+                    複数のUIモジュールから利用できるアニメーション処理、一括透明度制御、イージング／線形補間の関数を提供します。 
+                </li>
+<li class="list">
+<b>Gacha &amp; Economy Layer (`<a class="repoLink" href="https://github.com/polonomium-crypto/IRON-COFFIN-Showcase-/blob/main/GumballSystem(Gacha)/GumballServer.luau">GumballServer</a>`, `<a class="repoLink" href="https://github.com/polonomium-crypto/IRON-COFFIN-Showcase-/blob/main/GumballSystem(Gacha)/TransactionService.luau">TransactionService</a>`):</b><br/>
+                    レアリティ選択、ポリシー適合性の確認、MarketplaceServiceのレシート処理、ロールバック機構を備えたGold／インベントリ更新を担当します。 
+                </li>
+<li class="list">
+<b>Player State &amp; Match Progression  (`<a class="repoLink" href="https://github.com/polonomium-crypto/IRON-COFFIN-Showcase-/blob/main/Death%26Spectating/LivingConditionModuleServer.luau">LivingConditionModule</a>`):</b><br/>
+                    サーバー上で死亡・準備完了状態を追跡し、パーティー全滅を検知します。UI状態イベントの配信やカウントダウン後のテレポートも担当します。 
+                </li>
+<li class="list">
+<b>Client Flow &amp; Spectate UI  (`<a class="repoLink" href="https://github.com/polonomium-crypto/IRON-COFFIN-Showcase-/blob/main/GumballSystem(Gacha)/GumballClient.luau">GumballClient</a>`, `<a class="repoLink" href="https://github.com/polonomium-crypto/IRON-COFFIN-Showcase-/blob/main/Death%26Spectating/DeathModuleClient.luau">DeathModuleClient</a>`, `<a class="repoLink" href="https://github.com/polonomium-crypto/IRON-COFFIN-Showcase-/blob/main/Death%26Spectating/SpectatorModuleClient.luau">SpectatorModuleClient</a>`):</b><br/>
+                    ガチャ結果、死亡時のカットシーン、カメラ観戦、復活案内、ロビー退出、準備完了表示、テレポートのタイマーを表示し、キャラクターのリスポーン時にはイベントを再バインドします。 
+                </li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">技術的な課題と解決策 </h2>
+<p><b>複数段階の状態遷移・非同期UI・ロールバックの安全性：</b><br/>
+                複数段階の時間制御付きUI演出を、デバウンス、近接プロンプトのロック、キャラクターのリスポーン、通貨とインベントリの個別更新と並行して扱う必要がありました。そのため、状態ガード（デバウンス用フラグ、CharacterAdded時の再初期化、Goldの差し引きとアイテム追加の両方が成功しなかった場合の取り消し／返金経路）を明示的に設けました。 
+            </p>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">コンテンツ制作ワークフロー </h2>
+<ol>
+<li class="list">
+<b>サービスの登録と初期化： </b><br/>
+                    共通ローダー／イベント構造を通じてモジュールを公開し、初期化処理を実行して、モジュール間参照や入力・イベントフックを利用可能にします。 
+                </li>
+<li class="list">
+<b>コンテンツと価格の設定： </b><br/>
+                    各テーブルや定数で、マシンモデル、アイテムのレアリティ分類／重み、商品ID／価格、カウントダウンや制限に関する設定を定義します。 
+                </li>
+<li class="list">
+<b>ゲームプレイとUIイベントの実行：</b><br/>
+                    近接プロンプト、RemoteEvent、ライフサイクルシグナルを起点として、ガチャ抽選、取引、死亡／観戦への遷移、パーティーの準備完了後のテレポートを実行します。 
+                </li>
+</ol>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">GitHubリポジトリ</h2>
+<a class="repoLink" href="https://github.com/polonomium-crypto/IRON-COFFIN-Showcase-">メインリポジトリ</a>
+<!-- <footer class="foot" style="position: relative; padding-bottom: 20px;">
+                <h1 style="margin-top: 0px; margin-bottom: 10px;">Index</h1>
+                <a href="/HTML/index.html">Home</a>
+                <a href="/HTML/work.html">Work</a>
+                <a href="/HTML/contacts.html">Contacts</a>
+
+                <div class="stars sharpPoint9" style="width: 120px; left: 0; top:0; rotate: 30deg; transform: translate(-50px, -20px);"></div>
+                <div class="stars sharpPoint9" style="width: 80px; left: 0; top:0; rotate: 30deg; transform: translate(-10px, 40px); background-color: #FF8D28;"></div>
+                <div class="stars sharpPoint9" style="width: 60px; left: 0; top:0px; rotate: 0deg; transform: translate(50px, -20px); background-color: #FF3737;"></div>
+                <div class="stars sharpPoint9" style="width: 120px; right: 0; top:0; transform: translate(40%, -50px);"></div>
+                <div class="stars point9" style="width: 40px; right: 0; top:0; transform: translate(-40px, -10px); background-color: #FF3737;"></div>
+            </footer> -->
+</div>
+<footer class="foot">
+<div class="footerWrapper">
+<div class="footerImgWrapper">
+<img class="timImg calling" src="/Assets/my_work/HitMeUp.png"/>
+</div>
+<div class="footerTextWrapper">
+<h1 class="footText">お問い合わせ</h1>
+<button class="button contacts">お問い合わせ</button>
+</div>
+<div class="stripeWrapper">
+<div class="footerStripe" style="background-color: #FFCC00;"></div>
+<div class="footerStripe" style="background-color: #FF8D28;"></div>
+<div class="footerStripe" style="background-color: #ff3737;"></div>
+</div>
+</div>
+<!-- <div class="stars sharpPoint9" style="width: 120px; left: 0; top:0; rotate: 30deg; transform: translate(-50px, -20px);"></div>
+            <div class="stars sharpPoint9" style="width: 80px; left: 0; top:0; rotate: 30deg; transform: translate(-10px, 40px); background-color: #FF8D28;"></div>
+            <div class="stars sharpPoint9" style="width: 60px; left: 0; top:0px; rotate: 0deg; transform: translate(50px, -20px); background-color: #FF3737;"></div>
+            <div class="stars sharpPoint9" style="width: 120px; right: 0; top:0; transform: translate(40%, -50px);"></div>
+            <div class="stars point9" style="width: 40px; right: 0; top:0; transform: translate(-40px, -10px); background-color: #FF3737;"></div> -->
+</footer>
+
+<div class="contactsWrapper" id="contactLetter">
+<div class="contact-bg"></div>
+<div class="contactPaper">
+<h2 class="contactTitle">Text me!</h2>
+<p class="contactParagraph">
+                    ご連絡はDiscord、またはメールにてお願いいたします。
+                </p>
+<button class="contactButton" id="discordButton" onclick="discordButton()">Discord IDをコピー</button>
+<button class="contactButton" id="emailButton" onclick="emailButton()">メールアドレスをコピー</button>
+</div>
+</div>
+
+<button class="menu-button" id="menuToggle">
+<p style="top: 50%; left: 50%; z-index: 2; font-size: 2rem; margin: 0; position: absolute; transform: translate(-50%, -50%)">=</p>
+<div class="menu-button-border"></div>
+<div class="menu-button-star"></div>
+</button>
+<div class="nav">
+<div class="nav-bg"></div>
+<div class="nav-panel">
+<ul class="nav-list">
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/index.html">ホーム</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/HTML/about-me.html">プロフィール</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/HTML/work.html">制作実績</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" id="contactButtonMenu" style="cursor: pointer;">お問い合わせ</a></li>
+</div>
+</ul>
+<div class="nav-stars" style="left: 0; top: 0; transform: translate(-50%,-30%);"></div>
+<div class="nav-stars" style="left: 0; top: 60px; transform: translate(-50%,0%); rotate: 30deg; background-color: #FF8D28; width: 70px;"></div>
+<div class="nav-stars" style="left: 50px; top: 0px; transform: translate(-50%,-30%); rotate: 0deg; background-color: #FF8D28; width: 80px;"></div>
+<div class="nav-stars" style="left: 0px; bottom: 0px; transform: translate(-30%, 50%); rotate: 20deg; background-color: #FF3737; width: 200px; z-index: 3;"></div>
+<div class="nav-stars" style="left: 0px; bottom: 20px; transform: translate(-50%,0%); rotate: 30deg; width: 140px;"></div>
+<div class="nav-stars" style="left: 100px; bottom: 0px; transform: translate(-50%,40%); rotate: 0deg; background-color: #FF8D28; width: 110px;"></div>
+<div class="nav-stars" style="right: 0px; bottom: 0px; transform: translate(50%, 20%); rotate: 20deg; width: 200px; z-index: 3;"></div>
+<div class="nav-stars" style="right: 0px; bottom: 70px; transform: translate(40%, 0%); rotate: 0deg; background-color: #FF8D28; width: 100px;"></div>
+<div class="nav-stars" style="right: 110px; bottom: 0px; transform: translate(40%, 40%); rotate: 0deg; background-color: #FF3737; width: 70px;"></div>
+<div class="nav-stars" style="right: 0px; top: 0px; transform: translate(40%, -30%); rotate: 0deg; background-color: #FF8D28; width: 200px; z-index: 2;"></div>
+<div class="nav-stars" style="right: 0px; top: 60px; transform: translate(40%, 0%); rotate: 0deg; background-color: #FF3737; width: 100px;"></div>
+<div class="nav-stars" style="right: 50px; top: 0px; transform: translate(0%, -30%); rotate: 0deg; width: 100px;"></div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+<!-- scripts -->
+<script src="/JAVASCRIPT/global_animations.js"></script>
+</body>
+</html>

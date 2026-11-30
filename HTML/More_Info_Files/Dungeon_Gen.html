@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<link href="/CSS/styles.css" rel="stylesheet"/>
+<link href="/CSS/more-info.css" rel="stylesheet"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+</head>
+<body>
+<div class="wrapper">
+<h1 style="font-size: 4rem;">ダンジョン自動生成システム</h1>
+<div class="videoWrapper">
+<!-- <video class="workVid" src="/Assets/my_work/dialogue_system/DialogueDemo.mp4" controls></video> -->
+<iframe class="workVid" src="https://www.youtube.com/embed/v1V5xFr8-94"></iframe>
+</div>
+<h2 class="subTitles">プロジェクト情報</h2>
+<ul>
+<li><b>使用言語・ツール：</b> Luau、Roblox Studio、Rojo、Git、GitHub</li>
+<li><b>開発形態：</b> 個人開発</li>
+<li><b>担当領域：</b>ゲームプレイ・システムエンジニア</li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">概要</h2>
+<p>
+                モジュール式の部屋構築、フロアごとの難易度調整、データ駆動型のアイテム配置を実現する、サーバーサイドのダンジョン自動生成・部屋接続・戦利品スポーンシステムです。フロア／ダンジョン設定を部屋配置やアイテム生成のロジックから分離し、生成処理の中核を書き換えることなく、レベル構成や戦利品テーブルを調整できる設計にしました。
+            </p>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">主な技術的特長</h2>
+<ul>
+<li class="list">
+<b>データ駆動型のフロア・ダンジョン難易度調整：</b><br/>
+                    フロア番号をダンジョン階層およびフロア別プリセット（DungeonData）に対応付けます。さらに、実行ごとの属性上書き（handleDungeonData）により、難易度倍率、照明／明るさ、部屋数、モンスター上限、ドアの種類、戦利品テーブルを設定できます。 
+                </li>
+<li class="list">
+<b>衝突判定を伴う部屋・出口グラフの構築： </b><br/>
+                    部屋のCheckerヒットボックスに対する空間的なボックス重複判定を使い、特別な部屋や出口、選択した出口インジケーターを起点とするランダムな部屋を配置します。有効な配置場所がなくなった場合は、自動的にリセットして再試行します。 
+                </li>
+<li class="list">
+<b>生成後の確定処理とワールドへの統合： </b><br/>
+                    重なり合う入口／出口インジケーターをドア（Doors.new）で接続し、行き止まりの出口をバリケードで封鎖します。また、部屋のWaypointやSpawnLocationを設定します。 
+                </li>
+<li class="list">
+<b>レアリティ重み付けと範囲制限付きの戦利品スポーン： </b><br/>
+                    部屋数に応じて戦利品の数量を調整し、ItemDataBaseのレアリティ閾値に基づいてアイテムを抽選します。LootSpawnAreaの範囲内で、回転を考慮した2Dスポーン位置を算出します。 
+                </li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">システム構成 </h2>
+<ul>
+<li class="list">
+<b>Orchestration &amp; Layout Generator (`<a class="repoLink" href="https://github.com/polonomium-crypto/ProjectBDay/blob/main/src/server/serverShared/Handler/Place/DungeonHandler.luau">DungeonHandler</a>`):</b><br/>
+                    フロア／ダンジョンの状態を初期化し、部屋プールを選択します。部屋配置とリセットの反復処理、ドア／バリケード／ノードの確定、戦利品生成の連携、ダンジョン全体の破棄（destroyDungeon）を担当します。 
+                </li>
+<li class="list">
+<b>Loot &amp; Spatial Sampling Module (`<a class="repoLink" href="https://github.com/polonomium-crypto/ProjectBDay/blob/main/src/server/serverShared/Handler/Place/DungeonLootSpawn.luau">DungeonLootSpawn</a>`):</b><br/>
+                    戦利品の数を算出し、レアリティに基づく分類／抽選を行います。LootSpawnAreaを選択し、2Dのランダム座標を回転したワールド座標へ変換します。 
+                </li>
+<li class="list">
+<b>Configuration &amp; Item Registry (`<a class="repoLink" href="https://github.com/polonomium-crypto/ProjectBDay/blob/main/src/server/serverShared/Modules/DungeonData.luau">DungeonData</a>`, '<a class="repoLink" href="https://github.com/polonomium-crypto/ProjectBDay/blob/main/src/server/serverShared/Modules/ItemDataBase.luau">ItemDataBase</a>'):</b><br/>
+                    フロア定義、ダンジョン階層のパラメーター、アイテムのメタデータ／ビューモデル／効果音、コンポーネントを組み合わせたアイテム生成ファクトリーを管理します。 
+                </li>
+<li class="list">
+<b>Pickup &amp; World Integrations (`<a class="repoLink" href="https://github.com/polonomium-crypto/ProjectBDay/blob/main/src/server/serverShared/Handler/PickUps/PickUpHandlerServer.luau">PickUpHandlerServer</a>`, `<a class="repoLink" href="https://github.com/polonomium-crypto/ProjectBDay/blob/main/src/server/serverShared/Handler/Interactables/Doors.luau">Doors</a>`):</b><br/>
+                    ItemDataBaseのファクトリーを使ってアイテムオブジェクトを生成し、ワールド内に配置します。接続された部屋の境界には、設定済みのドアモデルをスポーンさせます。 
+                </li>
+</ul>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">技術的な課題と解決策 </h2>
+<p><b>回転したバウンディングボックス内への戦利品配置と空間重複判定： </b><br/>
+                任意の角度に回転したLootSpawnAreaパーツ内に戦利品を生成し、候補の部屋や部屋の接続境界が既存のジオメトリと衝突するかを検証するため、Y軸回転の計算を用いてローカルな2Dオフセットを変換し、CheckBox領域および入口／出口インジケーターに対する判定を行いました。 
+            </p>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">コンテンツ制作ワークフロー </h2>
+<ol>
+<li class="list">
+<b>フロア・ダンジョンデータの設定：</b><br/>
+                    DungeonDataで、フロアごとの部屋数、必須の特殊部屋、ダンジョン階層の属性（DOOR_TYPE、MAX_NUM_ROOM、LOOT_TABLEなど）を定義します。 
+                </li>
+<li class="list">
+<b>部屋とスポーン領域の作成：</b><br/>
+                    Checkerヒットボックス、Exit Indicator／Entrance Indicatorパーツ、Barricadeパーツ、LootSpawnArea領域、Waypoint、SpawnLocationを備えたモジュール式の部屋モデルを作成します。 
+                </li>
+<li class="list">
+<b>アイテムと戦利品の登録： </b><br/>
+                    ItemDataBaseにアイテム情報（レアリティ、モデル、ビューモデル、効果音、クライアント／サーバーコンポーネント）とファクトリー関数を追加し、DungeonHandlerとPickUpHandlerServerから自動生成できるようにします。 
+                </li>
+</ol>
+<hr class="lineBreaks"/>
+<h2 class="subTitles">GitHubリポジトリ</h2>
+<a class="repoLink" href="https://github.com/polonomium-crypto/ProjectBDay">メインリポジトリ</a>
+<!-- <footer class="foot" style="position: relative; padding-bottom: 20px;">
+                <h1 style="margin-top: 0px; margin-bottom: 10px;">Index</h1>
+                <a href="/HTML/index.html">Home</a>
+                <a href="/HTML/work.html">Work</a>
+                <a href="/HTML/contacts.html">Contacts</a>
+
+                <div class="stars sharpPoint9" style="width: 120px; left: 0; top:0; rotate: 30deg; transform: translate(-50px, -20px);"></div>
+                <div class="stars sharpPoint9" style="width: 80px; left: 0; top:0; rotate: 30deg; transform: translate(-10px, 40px); background-color: #FF8D28;"></div>
+                <div class="stars sharpPoint9" style="width: 60px; left: 0; top:0px; rotate: 0deg; transform: translate(50px, -20px); background-color: #FF3737;"></div>
+                <div class="stars sharpPoint9" style="width: 120px; right: 0; top:0; transform: translate(40%, -50px);"></div>
+                <div class="stars point9" style="width: 40px; right: 0; top:0; transform: translate(-40px, -10px); background-color: #FF3737;"></div>
+            </footer> -->
+</div>
+<footer class="foot">
+<div class="footerWrapper">
+<div class="footerImgWrapper">
+<img class="timImg calling" src="/Assets/my_work/HitMeUp.png"/>
+</div>
+<div class="footerTextWrapper">
+<h1 class="footText">お問い合わせ</h1>
+<button class="button contacts">お問い合わせ</button>
+</div>
+<div class="stripeWrapper">
+<div class="footerStripe" style="background-color: #FFCC00;"></div>
+<div class="footerStripe" style="background-color: #FF8D28;"></div>
+<div class="footerStripe" style="background-color: #ff3737;"></div>
+</div>
+</div>
+<!-- <div class="stars sharpPoint9" style="width: 120px; left: 0; top:0; rotate: 30deg; transform: translate(-50px, -20px);"></div>
+            <div class="stars sharpPoint9" style="width: 80px; left: 0; top:0; rotate: 30deg; transform: translate(-10px, 40px); background-color: #FF8D28;"></div>
+            <div class="stars sharpPoint9" style="width: 60px; left: 0; top:0px; rotate: 0deg; transform: translate(50px, -20px); background-color: #FF3737;"></div>
+            <div class="stars sharpPoint9" style="width: 120px; right: 0; top:0; transform: translate(40%, -50px);"></div>
+            <div class="stars point9" style="width: 40px; right: 0; top:0; transform: translate(-40px, -10px); background-color: #FF3737;"></div> -->
+</footer>
+
+<div class="contactsWrapper" id="contactLetter">
+<div class="contact-bg"></div>
+<div class="contactPaper">
+<h2 class="contactTitle">Text me!</h2>
+<p class="contactParagraph">
+                    ご連絡はDiscord、またはメールにてお願いいたします。
+                </p>
+<button class="contactButton" id="discordButton" onclick="discordButton()">Discord IDをコピー</button>
+<button class="contactButton" id="emailButton" onclick="emailButton()">メールアドレスをコピー</button>
+</div>
+</div>
+
+<button class="menu-button" id="menuToggle">
+<p style="top: 50%; left: 50%; z-index: 2; font-size: 2rem; margin: 0; position: absolute; transform: translate(-50%, -50%)">=</p>
+<div class="menu-button-border"></div>
+<div class="menu-button-star"></div>
+</button>
+<div class="nav">
+<div class="nav-bg"></div>
+<div class="nav-panel">
+<ul class="nav-list">
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/index.html">ホーム</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/HTML/about-me.html">プロフィール</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" href="/HTML/work.html">制作実績</a></li>
+</div>
+<div class="nav-wrapper">
+<li><a class="nav-item" id="contactButtonMenu" style="cursor: pointer;">お問い合わせ</a></li>
+</div>
+</ul>
+<div class="nav-stars" style="left: 0; top: 0; transform: translate(-50%,-30%);"></div>
+<div class="nav-stars" style="left: 0; top: 60px; transform: translate(-50%,0%); rotate: 30deg; background-color: #FF8D28; width: 70px;"></div>
+<div class="nav-stars" style="left: 50px; top: 0px; transform: translate(-50%,-30%); rotate: 0deg; background-color: #FF8D28; width: 80px;"></div>
+<div class="nav-stars" style="left: 0px; bottom: 0px; transform: translate(-30%, 50%); rotate: 20deg; background-color: #FF3737; width: 200px; z-index: 3;"></div>
+<div class="nav-stars" style="left: 0px; bottom: 20px; transform: translate(-50%,0%); rotate: 30deg; width: 140px;"></div>
+<div class="nav-stars" style="left: 100px; bottom: 0px; transform: translate(-50%,40%); rotate: 0deg; background-color: #FF8D28; width: 110px;"></div>
+<div class="nav-stars" style="right: 0px; bottom: 0px; transform: translate(50%, 20%); rotate: 20deg; width: 200px; z-index: 3;"></div>
+<div class="nav-stars" style="right: 0px; bottom: 70px; transform: translate(40%, 0%); rotate: 0deg; background-color: #FF8D28; width: 100px;"></div>
+<div class="nav-stars" style="right: 110px; bottom: 0px; transform: translate(40%, 40%); rotate: 0deg; background-color: #FF3737; width: 70px;"></div>
+<div class="nav-stars" style="right: 0px; top: 0px; transform: translate(40%, -30%); rotate: 0deg; background-color: #FF8D28; width: 200px; z-index: 2;"></div>
+<div class="nav-stars" style="right: 0px; top: 60px; transform: translate(40%, 0%); rotate: 0deg; background-color: #FF3737; width: 100px;"></div>
+<div class="nav-stars" style="right: 50px; top: 0px; transform: translate(0%, -30%); rotate: 0deg; width: 100px;"></div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+<!-- scripts -->
+<script src="/JAVASCRIPT/global_animations.js"></script>
+</body>
+</html>
